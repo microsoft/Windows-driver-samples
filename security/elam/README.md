@@ -46,6 +46,15 @@ Early Launch drivers are required to be signed with a code-signing certificate t
 
 **ElamSamplePrintHex:** A utility function to display a buffer in hexadecimal form.
 
+**MicrosoftElamCertificateInfo:** The `MSElamCertInfoID` resource in [elamsample.rc](elamsample.rc) is linked into `elamsample.sys`. Windows reads it to identify which signatures to accept for a [protected anti-malware service](https://learn.microsoft.com/windows/win32/services/protecting-anti-malware-services-#resource-file-info). It describes the service signer, not the certificate used to sign the ELAM driver itself. This is where trusted certificates for signing your anti-malware services should be configured.
+
+| Resource field | Meaning in this sample |
+| --- | --- |
+| Certificate count | `1`: one certificate entry follows. |
+| Certificate TBS hash | Hash of the to-be-signed (TBS) portion of the `Microsoft ID Verified CS EOC CA 04` certificate, the Microsoft Artifact Signing issuing CA used in this example. |
+| Hash algorithm | `0x800D` identifies SHA-384 as the algorithm used to compute the TBS hash. |
+| Extended key usage (EKU) | `1.3.6.1.4.1.311.97.345855866.63447066.73674557.333408810` is an example identity OID provided by Microsoft Artifact Signing. The service's signing certificate must contain this EKU; the issuing CA alone is not enough to match the entry. |
+
 ## Testing
 
 After installing the driver, attach the Kernel Debugger and reboot your test machine. If ELAMSAMPLE\_TRACE\_LEVEL is set to DPFLTR\_ERROR\_LEVEL, traces will be output to the debugger automatically. For example:
