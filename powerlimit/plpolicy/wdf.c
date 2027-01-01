@@ -192,6 +192,15 @@ Return Value:
     }
 
     //
+    // EvtDeviceDestroy can run for any failure after WdfDeviceCreate succeeds.
+    // Initialize the list before creating queues or interfaces so teardown is
+    // always safe, including partial device initialization.
+    //
+    DevExt = GetDeviceExtension(DeviceHandle);
+    InitializeListHead(&DevExt->RequestHeader);
+    DevExt->RequestCount = 0;
+
+    //
     // Configure a default queue for IO requests. This queue processes requests
     // to read/write the simulated state.
     //
@@ -236,9 +245,6 @@ Return Value:
     // this case.
     //
 
-    DevExt = GetDeviceExtension(DeviceHandle);
-    InitializeListHead(&DevExt->RequestHeader);
-    DevExt->RequestCount = 0;
     Status = STATUS_SUCCESS;
 
 EvtDriverDeviceAddEnd:
